@@ -8,8 +8,30 @@ builder.Services.AddSingleton<Loja>();
 
 var app = builder.Build();
 
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        context.Response.ContentType = "application/json";
+        await context.Response.WriteAsJsonAsync(new { erro = "Erro interno ao processar a requisição." });
+    });
+});
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    await next();
+});
+
 app.UseSwagger();
 app.UseSwaggerUI();
+
+// --- Saúde ---
+
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
 // --- Produtos ---
 
@@ -33,6 +55,8 @@ app.MapPut("/produtos/{id:int}", (int id, ProdutoDto dto, Loja loja) =>
 {
     if (string.IsNullOrWhiteSpace(dto.Nome))
         return Results.BadRequest(new { erro = "Nome é obrigatório." });
+    if (dto.Preco < 0 || dto.Estoque < 0)
+        return Results.BadRequest(new { erro = "Preço e estoque devem ser não negativos." });
 
     var produto = loja.AtualizarProduto(id, dto.Nome.Trim(), dto.Preco, dto.Estoque);
     return produto is null ? Results.NotFound() : Results.Ok(produto);

@@ -104,4 +104,31 @@ public class LojaTests
         Assert.NotNull(erro);
         Assert.Contains("não encontrado", erro);
     }
+
+    [Fact]
+    public void CriarPedido_ProdutoRepetidoAcimaDoEstoqueFalhaSemNegativar()
+    {
+        var loja = LojaComProduto(estoque: 5);
+
+        var (pedido, erro) = loja.CriarPedido([
+            new ItemPedidoDto(1, 3),
+            new ItemPedidoDto(1, 3),
+        ]);
+
+        Assert.Null(pedido);
+        Assert.NotNull(erro);
+        Assert.Contains("Estoque insuficiente", erro);
+        Assert.Equal(5, loja.BuscarProduto(1)!.Estoque);
+    }
+
+    [Fact]
+    public void CriarPedido_SemItensFalha()
+    {
+        var loja = LojaComProduto();
+
+        var (pedido, erro) = loja.CriarPedido([]);
+
+        Assert.Null(pedido);
+        Assert.NotNull(erro);
+    }
 }

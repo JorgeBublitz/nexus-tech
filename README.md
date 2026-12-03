@@ -62,3 +62,10 @@ O workflow `.github/workflows/ci.yml` tem **um único job**, disparado a cada pu
 - `feature/*`: novas funcionalidades, mescladas via pull request no `develop`
 - `release/*`: preparação de versão, mesclada no `main`
 - `hotfix/*`: correção urgente em produção, mesclada no `main` e de volta no `develop`
+
+## Execução com Docker
+
+```bash
+docker build -t nexus-tech .
+docker run -p 8080:8080 nexus-tech
+```
